@@ -71,7 +71,7 @@ class ResponseListenerTest extends TestCase
         $this->assertSame(ResponseEvent::class, Checker::$calls[0][1]);
     }
 
-    public function testOnlyAfterResponseAttributesAreChecked(): void
+    public function testOnlyAfterResponseChecked(): void
     {
         $event = $this->createEvent(MethodController::class . '::mixed');
         $listener = $this->createListener();
@@ -92,7 +92,7 @@ class ResponseListenerTest extends TestCase
         $this->assertSame(['allow'], $this->serviceChecker->calls);
     }
 
-    public function testAttributeForOtherEnvironmentIsSkipped(): void
+    public function testOtherEnvironmentSkipped(): void
     {
         $event = $this->createEvent(MethodController::class . '::afterResponseProdOnly');
         $listener = $this->createListener();
@@ -102,7 +102,7 @@ class ResponseListenerTest extends TestCase
         $this->assertSame([], Checker::$calls);
     }
 
-    public function testAttributeForCurrentEnvironmentIsChecked(): void
+    public function testCurrentEnvironmentChecked(): void
     {
         $event = $this->createEvent(MethodController::class . '::afterResponseProdOnly');
         $listener = $this->createListener('prod');
@@ -135,24 +135,6 @@ class ResponseListenerTest extends TestCase
         $this->assertSame(['deny', 'record'], Checker::names());
     }
 
-    private function createListener(string $environment = 'test'): ResponseListener
-    {
-        $container = new Container;
-        $container->set('app.checker', $this->serviceChecker);
-
-        return new ResponseListener($container, $environment);
-    }
-
-    private function createEvent(mixed $controller): ResponseEvent
-    {
-        $kernel = $this->createStub(HttpKernelInterface::class);
-
-        $request = new Request;
-        $request->attributes->set('_controller', $controller);
-
-        return new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response);
-    }
-
     public static function provideIgnoredControllerCases(): Generator
     {
         yield 'empty' => [''];
@@ -170,5 +152,23 @@ class ResponseListenerTest extends TestCase
         yield 'class string with __invoke' => [InvokableController::class . '::__invoke'];
         yield 'object' => [new InvokableController];
         yield 'array' => [[new InvokableController, '__invoke']];
+    }
+
+    private function createListener(string $environment = 'test'): ResponseListener
+    {
+        $container = new Container;
+        $container->set('app.checker', $this->serviceChecker);
+
+        return new ResponseListener($container, $environment);
+    }
+
+    private function createEvent(mixed $controller): ResponseEvent
+    {
+        $kernel = $this->createStub(HttpKernelInterface::class);
+
+        $request = new Request;
+        $request->attributes->set('_controller', $controller);
+
+        return new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response);
     }
 }

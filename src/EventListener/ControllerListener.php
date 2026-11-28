@@ -171,7 +171,8 @@ class ControllerListener implements EventSubscriberInterface
         if ($roles !== null) {
             $isGranted = false;
             foreach ($roles as $role) {
-                if ($this->security->isGranted($role, $user)) {
+                $isRoleGranted = $this->security->isGranted($role, $user);
+                if ($isRoleGranted) {
                     $isGranted = true;
 
                     break;

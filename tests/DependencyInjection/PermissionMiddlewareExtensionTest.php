@@ -83,7 +83,7 @@ class PermissionMiddlewareExtensionTest extends TestCase
         $this->assertSame(0, ResponseListener::$priority);
     }
 
-    public function testCompiledContainerWithoutSecurityBundle(): void
+    public function testContainerWithoutSecurityBundle(): void
     {
         $container = new ContainerBuilder;
         $container->setParameter('kernel.environment', 'test');

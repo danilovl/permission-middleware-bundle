@@ -88,7 +88,7 @@ class ControllerListenerTest extends TestCase
         $this->assertSame([], Checker::$calls);
     }
 
-    public function testInvokableControllerAttributesAreChecked(): void
+    public function testInvokableControllerChecked(): void
     {
         $controller = new InvokableController;
         $event = $this->createEvent($controller);
@@ -113,7 +113,7 @@ class ControllerListenerTest extends TestCase
         $listener->onKernelController($event);
     }
 
-    public function testClassDeniedThrowsTranslatedMessageWithDomain(): void
+    public function testClassDeniedTranslatesWithDomain(): void
     {
         $controller = [new MethodController, 'classDenied'];
         $event = $this->createEvent($controller);
@@ -130,7 +130,7 @@ class ControllerListenerTest extends TestCase
         $this->assertSame($expected, $this->translator->calls);
     }
 
-    public function testDeniedWithoutMessageThrowsEmptyMessage(): void
+    public function testDeniedWithoutMessageIsEmpty(): void
     {
         $controller = [new MethodController, 'classDeniedWithoutMessage'];
         $event = $this->createEvent($controller);
@@ -147,23 +147,32 @@ class ControllerListenerTest extends TestCase
     }
 
     #[DataProvider('provideDateCases')]
-    public function testDate(string $method, bool $allowed): void
+    public function testDate(string $method): void
     {
         /** @var callable $controller */
         $controller = [new MethodController, $method];
         $event = $this->createEvent($controller);
         $listener = $this->createListener();
 
-        if (!$allowed) {
-            $this->expectException(AccessDeniedHttpException::class);
-        }
-
         $listener->onKernelController($event);
 
         $this->assertSame($controller, $event->getController());
     }
 
-    public function testRedirectReplacesControllerAndAddsFlashOnce(): void
+    #[DataProvider('provideDateDeniedCases')]
+    public function testDateDenied(string $method): void
+    {
+        /** @var callable $controller */
+        $controller = [new MethodController, $method];
+        $event = $this->createEvent($controller);
+        $listener = $this->createListener();
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $listener->onKernelController($event);
+    }
+
+    public function testRedirectAddsFlashOnce(): void
     {
         $controller = [new MethodController, 'redirect'];
         $event = $this->createEvent($controller);
@@ -178,7 +187,8 @@ class ControllerListenerTest extends TestCase
         $this->assertSame('/login?next=redirect', $response->getTargetUrl());
 
         $expectedFlashes = ['info' => ['translated:flash.redirect']];
-        $this->assertSame($expectedFlashes, $this->session->getFlashBag()->peekAll());
+        $peekAll = $this->session->getFlashBag()->peekAll();
+        $this->assertSame($expectedFlashes, $peekAll);
     }
 
     public function testUserDeniedWithRedirectAddsFlashOnce(): void
@@ -197,11 +207,12 @@ class ControllerListenerTest extends TestCase
         $this->assertSame('/login', $response->getTargetUrl());
 
         $expectedFlashes = ['warning' => ['translated:flash.user']];
-        $this->assertSame($expectedFlashes, $this->session->getFlashBag()->peekAll());
+        $peekAll = $this->session->getFlashBag()->peekAll();
+        $this->assertSame($expectedFlashes, $peekAll);
     }
 
     #[DataProvider('provideUserCases')]
-    public function testUser(string $method, bool $loggedIn, bool $allowed): void
+    public function testUser(string $method, bool $loggedIn): void
     {
         /** @var callable $controller */
         $controller = [new MethodController, $method];
@@ -209,13 +220,23 @@ class ControllerListenerTest extends TestCase
         $security = $this->createSecurity($loggedIn);
         $listener = $this->createListener($security);
 
-        if (!$allowed) {
-            $this->expectException(AccessDeniedHttpException::class);
-        }
-
         $listener->onKernelController($event);
 
         $this->assertSame($controller, $event->getController());
+    }
+
+    #[DataProvider('provideUserDeniedCases')]
+    public function testUserDenied(string $method, bool $loggedIn): void
+    {
+        /** @var callable $controller */
+        $controller = [new MethodController, $method];
+        $event = $this->createEvent($controller);
+        $security = $this->createSecurity($loggedIn);
+        $listener = $this->createListener($security);
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $listener->onKernelController($event);
     }
 
     public function testUserMissingRoleTranslatesMessage(): void
@@ -231,7 +252,7 @@ class ControllerListenerTest extends TestCase
         $listener->onKernelController($event);
     }
 
-    public function testUserWithoutSecurityBundleThrowsLogicException(): void
+    public function testUserWithoutSecurityThrows(): void
     {
         $controller = [new MethodController, 'userRoles'];
         $event = $this->createEvent($controller);
@@ -269,7 +290,7 @@ class ControllerListenerTest extends TestCase
         $this->assertSame(['deny'], $this->serviceChecker->calls);
     }
 
-    public function testAttributeForOtherEnvironmentIsSkipped(): void
+    public function testOtherEnvironmentSkipped(): void
     {
         $controller = [new MethodController, 'prodOnly'];
         $event = $this->createEvent($controller);
@@ -280,7 +301,7 @@ class ControllerListenerTest extends TestCase
         $this->assertSame([], Checker::$calls);
     }
 
-    public function testAttributeForCurrentEnvironmentIsChecked(): void
+    public function testCurrentEnvironmentChecked(): void
     {
         $controller = [new MethodController, 'testOnly'];
         $event = $this->createEvent($controller);
@@ -333,6 +354,30 @@ class ControllerListenerTest extends TestCase
         $this->assertSame(['deny', 'record'], Checker::names());
     }
 
+    public static function provideDateCases(): Generator
+    {
+        yield 'active' => ['dateActive'];
+    }
+
+    public static function provideDateDeniedCases(): Generator
+    {
+        yield 'expired' => ['dateExpired'];
+        yield 'not started' => ['dateNotStarted'];
+    }
+
+    public static function provideUserCases(): Generator
+    {
+        yield 'role granted' => ['userRoles', true];
+        yield 'user name matches' => ['userNameAdmin', true];
+    }
+
+    public static function provideUserDeniedCases(): Generator
+    {
+        yield 'role missing' => ['userMissingRole', true];
+        yield 'user name differs' => ['userNameOther', true];
+        yield 'not logged in' => ['userRoles', false];
+    }
+
     private function createListener(?Security $security = null): ControllerListener
     {
         $router = $this->createStub(RouterInterface::class);
@@ -370,21 +415,5 @@ class ControllerListenerTest extends TestCase
         $kernel = $this->createStub(HttpKernelInterface::class);
 
         return new ControllerEvent($kernel, $controller, new Request, HttpKernelInterface::MAIN_REQUEST);
-    }
-
-    public static function provideDateCases(): Generator
-    {
-        yield 'expired' => ['dateExpired', false];
-        yield 'not started' => ['dateNotStarted', false];
-        yield 'active' => ['dateActive', true];
-    }
-
-    public static function provideUserCases(): Generator
-    {
-        yield 'role granted' => ['userRoles', true, true];
-        yield 'role missing' => ['userMissingRole', true, false];
-        yield 'user name matches' => ['userNameAdmin', true, true];
-        yield 'user name differs' => ['userNameOther', true, false];
-        yield 'not logged in' => ['userRoles', false, false];
     }
 }

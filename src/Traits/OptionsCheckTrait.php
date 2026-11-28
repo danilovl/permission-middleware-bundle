@@ -18,7 +18,9 @@ trait OptionsCheckTrait
 
         foreach ($options as $key => $value) {
             if (!in_array($key, $properties, true)) {
-                throw new LogicException(sprintf('Try to initialize "%s" with unknown option "%s".', self::class, $key));
+                $message = sprintf('Try to initialize "%s" with unknown option "%s".', self::class, $key);
+
+                throw new LogicException($message);
             }
         }
     }
@@ -63,7 +65,8 @@ trait OptionsCheckTrait
     protected function createMissingOptionsException(array $options): void
     {
         $options = implode(', ', $options);
+        $message = sprintf('Try to initialize %s without "%s" parameter.', self::class, $options);
 
-        throw new LogicException(sprintf('Try to initialize %s without "%s" parameter.', self::class, $options));
+        throw new LogicException($message);
     }
 }

@@ -64,18 +64,6 @@ class PermissionMiddlewareTest extends TestCase
         ];
     }
 
-    private function getAttribute(object $object, string $method): PermissionMiddleware
-    {
-        $attributes = (new ReflectionClass($object))
-            ->getMethod($method)
-            ->getAttributes(PermissionMiddleware::class);
-
-        /** @var PermissionMiddleware $attribute */
-        $attribute = $attributes[0]->newInstance();
-
-        return $attribute;
-    }
-
     public static function provideSeparateOptionsCases(): Generator
     {
         yield [
@@ -301,5 +289,17 @@ class PermissionMiddlewareTest extends TestCase
             'show',
             'Argument "date" must be empty if afterResponse is true.'
         ];
+    }
+
+    private function getAttribute(object $object, string $method): PermissionMiddleware
+    {
+        $attributes = (new ReflectionClass($object))
+            ->getMethod($method)
+            ->getAttributes(PermissionMiddleware::class);
+
+        /** @var PermissionMiddleware $attribute */
+        $attribute = $attributes[0]->newInstance();
+
+        return $attribute;
     }
 }

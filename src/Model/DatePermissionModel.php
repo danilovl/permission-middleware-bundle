@@ -44,7 +44,9 @@ class DatePermissionModel implements CheckInterface
             } elseif ($from instanceof DateTimeImmutable) {
                 $this->from = $from;
             } else {
-                throw new LogicException(sprintf('Try to initialize "%s" with unknown value "from" parameter.', self::class));
+                $message = sprintf('Try to initialize "%s" with unknown value "from" parameter.', self::class);
+
+                throw new LogicException($message);
             }
         } else {
             $this->from = null;
@@ -56,14 +58,18 @@ class DatePermissionModel implements CheckInterface
             } elseif ($to instanceof DateTimeImmutable) {
                 $this->to = $to;
             } else {
-                throw new LogicException(sprintf('Try to initialize "%s" with unknown value "to" parameter.', self::class));
+                $message = sprintf('Try to initialize "%s" with unknown value "to" parameter.', self::class);
+
+                throw new LogicException($message);
             }
         } else {
             $this->to = null;
         }
 
         if ($this->from !== null && $this->to !== null && $this->from > $this->to) {
-            throw new LogicException(sprintf('Try to initialize "%s" with invalid date range.', self::class));
+            $message = sprintf('Try to initialize "%s" with invalid date range.', self::class);
+
+            throw new LogicException($message);
         }
     }
 

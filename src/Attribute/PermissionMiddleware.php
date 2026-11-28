@@ -46,7 +46,8 @@ class PermissionMiddleware
     private function checkArguments(array $arguments): void
     {
         $ignoredArguments = ['afterResponse', 'environment'];
-        $arguments = array_diff_key($arguments, array_flip($ignoredArguments));
+        $flipped = array_flip($ignoredArguments);
+        $arguments = array_diff_key($arguments, $flipped);
 
         if ($this->afterResponse) {
             foreach ($arguments as $argumentName => $argumentValue) {
@@ -55,14 +56,18 @@ class PermissionMiddleware
                 }
 
                 if ($argumentValue !== null) {
-                    throw new InvalidArgumentException(sprintf('Argument "%s" must be empty if afterResponse is true.', $argumentName));
+                    $message = sprintf('Argument "%s" must be empty if afterResponse is true.', $argumentName);
+
+                    throw new InvalidArgumentException($message);
                 }
             }
         }
 
         foreach ($arguments as $argumentName => $argumentValue) {
             if ($argumentValue !== null && empty($argumentValue)) {
-                throw new InvalidArgumentException(sprintf('Argument "%s" is not null but empty.', $argumentName));
+                $message = sprintf('Argument "%s" is not null but empty.', $argumentName);
+
+                throw new InvalidArgumentException($message);
             }
         }
     }
