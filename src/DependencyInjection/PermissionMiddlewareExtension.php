@@ -20,7 +20,8 @@ class PermissionMiddlewareExtension extends Extension
         $configuration = new Configuration;
         $config = $this->processConfiguration($configuration, $configs);
 
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . self::DIR_CONFIG));
+        $configDir = __DIR__ . self::DIR_CONFIG;
+        $loader = new YamlFileLoader($container, new FileLocator($configDir));
         $loader->load('services.yaml');
 
         $kernelControllerPriority = $config['kernel_controller_priority'];

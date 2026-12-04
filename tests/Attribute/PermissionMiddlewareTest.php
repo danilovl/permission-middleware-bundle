@@ -66,6 +66,11 @@ class PermissionMiddlewareTest extends TestCase
 
     public static function provideSeparateOptionsCases(): Generator
     {
+        $options = [
+            'name' => 'app.middleware.create_article',
+            'method' => 'handle'
+        ];
+
         yield [
             new class() {
                 #[PermissionMiddleware(
@@ -78,10 +83,12 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'service',
-            new ServicePermissionModel([
-                'name' => 'app.middleware.create_article',
-                'method' => 'handle'
-            ])
+            new ServicePermissionModel($options)
+        ];
+
+        $options = [
+            'name' => 'App\Middleware\ShowCalendarMiddleware',
+            'method' => 'handle'
         ];
 
         yield [
@@ -96,10 +103,14 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'class',
-            new ClassPermissionModel([
-                'name' => 'App\Middleware\ShowCalendarMiddleware',
-                'method' => 'handle'
-            ])
+            new ClassPermissionModel($options)
+        ];
+
+        $options = [
+            'userNames' => ['admin', 'editor', 'publisher'],
+            'exceptionMessage' => [
+                'message' => 'app.permission_denied'
+            ]
         ];
 
         yield [
@@ -116,12 +127,15 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'user',
-            new UserPermissionModel([
-                'userNames' => ['admin', 'editor', 'publisher'],
-                'exceptionMessage' => [
-                    'message' => 'app.permission_denied'
-                ]
-            ])
+            new UserPermissionModel($options)
+        ];
+
+        $options = [
+            'roles' => ['ROLE_ADMIN'],
+            'userNames' => ['admin'],
+            'redirect' => [
+                'route' => 'login'
+            ]
         ];
 
         yield [
@@ -139,13 +153,17 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'user',
-            new UserPermissionModel([
-                'roles' => ['ROLE_ADMIN'],
-                'userNames' => ['admin'],
-                'redirect' => [
-                    'route' => 'login'
+            new UserPermissionModel($options)
+        ];
+
+        $options = [
+            'route' => 'homepage',
+            'flash' => [
+                'type' => 'success',
+                'trans' => [
+                    'message' => 'app.redirect_success'
                 ]
-            ])
+            ]
         ];
 
         yield [
@@ -165,15 +183,23 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'redirect',
-            new RedirectPermissionModel([
-                'route' => 'homepage',
+            new RedirectPermissionModel($options)
+        ];
+
+        $options = [
+            'from' => '01-01-2021',
+            'redirect' => [
+                'route' => 'new_news',
                 'flash' => [
-                    'type' => 'success',
+                    'type' => 'warning',
                     'trans' => [
-                        'message' => 'app.redirect_success'
+                        'message' => 'app.new_section_is_open',
+                        'messageParameters' => ['date' => '01-01-2021'],
+                        'domain' => 'flashes',
+                        'locale' => 'en'
                     ]
                 ]
-            ])
+            ]
         ];
 
         yield [
@@ -199,21 +225,7 @@ class PermissionMiddlewareTest extends TestCase
             },
             'show',
             'date',
-            new DatePermissionModel([
-                'from' => '01-01-2021',
-                'redirect' => [
-                    'route' => 'new_news',
-                    'flash' => [
-                        'type' => 'warning',
-                        'trans' => [
-                            'message' => 'app.new_section_is_open',
-                            'messageParameters' => ['date' => '01-01-2021'],
-                            'domain' => 'flashes',
-                            'locale' => 'en'
-                        ]
-                    ]
-                ]
-            ])
+            new DatePermissionModel($options)
         ];
     }
 

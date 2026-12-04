@@ -57,6 +57,7 @@ class ResponseListener implements EventSubscriberInterface
         }
 
         $this->checkPermissionClass($controller);
+
         if ($this->checkPermissionMethod) {
             $this->checkPermissionMethod($controller);
         }

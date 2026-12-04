@@ -19,7 +19,10 @@ use Symfony\Component\HttpFoundation\{
     Response
 };
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
-use Symfony\Component\HttpKernel\{HttpKernelInterface, KernelEvents};
+use Symfony\Component\HttpKernel\{
+    HttpKernelInterface,
+    KernelEvents
+};
 
 class ResponseListenerTest extends TestCase
 {
@@ -73,7 +76,8 @@ class ResponseListenerTest extends TestCase
 
     public function testOnlyAfterResponseChecked(): void
     {
-        $event = $this->createEvent(MethodController::class . '::mixed');
+        $controller = MethodController::class . '::mixed';
+        $event = $this->createEvent($controller);
         $listener = $this->createListener();
 
         $listener->onKernelResponse($event);
@@ -94,7 +98,8 @@ class ResponseListenerTest extends TestCase
 
     public function testOtherEnvironmentSkipped(): void
     {
-        $event = $this->createEvent(MethodController::class . '::afterResponseProdOnly');
+        $controller = MethodController::class . '::afterResponseProdOnly';
+        $event = $this->createEvent($controller);
         $listener = $this->createListener();
 
         $listener->onKernelResponse($event);
@@ -104,7 +109,8 @@ class ResponseListenerTest extends TestCase
 
     public function testCurrentEnvironmentChecked(): void
     {
-        $event = $this->createEvent(MethodController::class . '::afterResponseProdOnly');
+        $controller = MethodController::class . '::afterResponseProdOnly';
+        $event = $this->createEvent($controller);
         $listener = $this->createListener('prod');
 
         $listener->onKernelResponse($event);
@@ -114,7 +120,8 @@ class ResponseListenerTest extends TestCase
 
     public function testClassDeniedSkipsMethodCheck(): void
     {
-        $event = $this->createEvent(ClassDeniedController::class . '::index');
+        $controller = ClassDeniedController::class . '::index';
+        $event = $this->createEvent($controller);
         $listener = $this->createListener();
 
         $listener->onKernelResponse($event);
@@ -126,7 +133,8 @@ class ResponseListenerTest extends TestCase
     {
         $listener = $this->createListener();
 
-        $deniedEvent = $this->createEvent(ClassDeniedController::class . '::index');
+        $controller = ClassDeniedController::class . '::index';
+        $deniedEvent = $this->createEvent($controller);
         $listener->onKernelResponse($deniedEvent);
 
         $invokableEvent = $this->createEvent(InvokableController::class);

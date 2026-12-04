@@ -66,6 +66,7 @@ class ControllerListener implements EventSubscriberInterface
         $this->controllerEvent = $event;
 
         $this->checkPermissionClass($controller);
+
         if ($this->checkPermissionMethod) {
             $this->checkPermissionMethod($controller);
         }
